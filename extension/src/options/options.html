@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>DLoader Options</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; }
+      h1 { font-size: 18px; }
+      label { display: block; margin: 16px 0 4px; font-weight: 600; }
+      .muted { color: #6b7280; font-size: 13px; }
+      code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+      input[type='text'] { width: 100%; padding: 6px; }
+    </style>
+  </head>
+  <body>
+    <h1>DLoader options</h1>
+
+    <label><input type="checkbox" id="useCookies" /> Pass browser cookies to the helper</label>
+    <p class="muted">
+      Lets the helper download videos that need your logged-in session. Off by default for
+      privacy. Uses <code>yt-dlp --cookies-from-browser chrome</code>.
+    </p>
+
+    <label for="outDir">Download folder (helper)</label>
+    <input type="text" id="outDir" placeholder="~/Downloads/DLoader" />
+    <p class="muted">Absolute path. Leave blank for the default (<code>~/Downloads/DLoader</code>).</p>
+
+    <label for="maxConcurrent">Simultaneous downloads</label>
+    <input type="number" id="maxConcurrent" min="1" max="5" step="1" style="width: 80px" />
+    <p class="muted">How many downloads run at once. The rest wait in the queue (1–5).</p>
+
+    <label><input type="checkbox" id="hideDrm" /> Hide DRM-protected streams entirely</label>
+    <p class="muted">Otherwise they are listed but marked non-downloadable.</p>
+
+    <p class="muted" id="status"></p>
+
+    <script src="options.js" type="module"></script>
+  </body>
+</html>

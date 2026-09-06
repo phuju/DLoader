@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>DLoader</title>
+  </head>
+  <body>
+    <header>
+      <h1>DLoader</h1>
+      <span id="helper-pill" class="pill pill-unknown" title="Native helper status">helper…</span>
+    </header>
+
+    <!-- ---------- Downloads panel ---------- -->
+    <section id="downloads" hidden>
+      <div class="section-head">
+        <span>Downloads</span>
+        <a href="#" id="clear-finished">Clear finished</a>
+      </div>
+      <ul id="job-list"></ul>
+    </section>
+
+    <!-- ---------- Detected on this tab ---------- -->
+    <div class="section-head" id="detected-head">Detected on this page</div>
+
+    <div id="empty" class="empty" hidden>
+      No downloadable video detected on this tab yet.
+      <span class="hint">Start playing a video, then reopen this popup. Some sites need a page reload.</span>
+    </div>
+
+    <ul id="list"></ul>
+
+    <footer>
+      <a href="#" id="open-options">Options</a>
+      <span id="version"></span>
+    </footer>
+
+    <!-- detection row -->
+    <template id="row-tpl">
+      <li class="row">
+        <div class="row-main">
+          <div class="row-title"></div>
+          <div class="row-meta"></div>
+        </div>
+        <div class="row-controls">
+          <select class="sel-quality" aria-label="Quality"></select>
+          <select class="sel-format" aria-label="Format">
+            <option value="mp4">MP4</option>
+            <option value="mkv">MKV</option>
+            <option value="audio">Audio only</option>
+          </select>
+          <button class="btn-dl">Download</button>
+        </div>
+        <div class="row-drm" hidden>🔒 DRM-protected — cannot download</div>
+      </li>
+    </template>
+
+    <!-- download job row -->
+    <template id="job-tpl">
+      <li class="job">
+        <div class="job-top">
+          <span class="job-title"></span>
+          <span class="job-badge"></span>
+        </div>
+        <progress class="job-bar" max="100" value="0"></progress>
+        <div class="job-bottom">
+          <span class="job-stats"></span>
+          <span class="job-actions">
+            <button class="job-btn act-cancel" hidden>Cancel</button>
+            <button class="job-btn act-reveal" hidden>Show in folder</button>
+            <button class="job-btn act-retry" hidden>Retry</button>
+            <button class="job-btn act-dismiss" hidden>Dismiss</button>
+          </span>
+        </div>
+      </li>
+    </template>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

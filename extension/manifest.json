@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "DLoader — Web Video Downloader",
+  "version": "0.1.0",
+  "description": "Detects HLS, DASH and progressive video streams on any page and downloads them (non-DRM only) via a local yt-dlp helper.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "webRequest",
+    "storage",
+    "tabs",
+    "nativeMessaging",
+    "downloads",
+    "notifications",
+    "webNavigation",
+    "alarms"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/dom-scanner.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "DLoader",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "src/options/options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "128": "icons/icon128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqeBVFVvdAbxxoILVU2W/zVkaSycOJBbRtaI1+9AZsFkWHvUBtZQf2NfvxvD0b4ldhWk75VMAiP4IefQWC5mvCEgWosLlqBlsYthkSno4kD50BcOw1jepzx09R+pluZtWvYo+vEGiMoHQNWWS8JnfA7VI8/xNoWeydO+ACxOOazNFXjPYvPXmPU1h7JZaZ7rSLezUGw47pRbOQIeWweQk3zDqXg+TbGwR213qDjT2sPTaR9IUNFkT9g4B/LvnS4ajM529uyLegEdw+c+0CrzN1aOowtc+KjXAxDaabJW8huXfK3o48KjnU2jL00XET07gtDxeD8Pa7yQjkUilYX3jxwIDAQAB"
+}

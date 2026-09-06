@@ -1,0 +1,7 @@
+{
+  "name": "com.dloader.helper",
+  "description": "DLoader native helper (yt-dlp/ffmpeg download backend)",
+  "path": "__HELPER_PATH__",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://__EXTENSION_ID__/"]
+}

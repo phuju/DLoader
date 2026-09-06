@@ -1,0 +1,21 @@
+{
+  "name": "dloader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome MV3 extension + native helper that detects and downloads non-DRM web video",
+  "workspaces": [
+    "helper"
+  ],
+  "scripts": {
+    "make-key": "node scripts/make-key.mjs",
+    "package": "node scripts/package.mjs",
+    "icons": "node extension/icons/make-icons.mjs",
+    "helper:test": "node helper/src/index.js --stdio-test",
+    "check": "find extension helper scripts -name '*.js' -o -name '*.mjs' | xargs -n1 node --check && echo ok"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phuju/DLoader.git"
+  }
+}
