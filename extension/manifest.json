@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DLoader — Web Video Downloader",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Detects HLS, DASH and progressive video streams on any page and downloads them (non-DRM only) via a local yt-dlp helper.",
   "minimum_chrome_version": "116",
   "permissions": [

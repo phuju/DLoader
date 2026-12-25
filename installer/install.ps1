@@ -24,9 +24,10 @@ if (-not (Test-Path $HelperEntry)) { throw "helper not found at $HelperEntry" }
 $missing = @()
 if (-not (Get-Command yt-dlp -ErrorAction SilentlyContinue)) { $missing += 'yt-dlp' }
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { $missing += 'ffmpeg' }
+if (-not (Get-Command deno -ErrorAction SilentlyContinue)) { $missing += 'deno' }
 if ($missing.Count -gt 0) {
-  Write-Warning "$($missing -join ', ') not found on PATH - downloads will fail until installed."
-  Write-Host "  winget install yt-dlp Gyan.FFmpeg" -ForegroundColor Yellow
+  Write-Warning "$($missing -join ', ') not found on PATH - some or all downloads will fail until installed."
+  Write-Host "  winget install yt-dlp Gyan.FFmpeg DenoLand.Deno" -ForegroundColor Yellow
   Write-Host "  yt-dlp: https://github.com/yt-dlp/yt-dlp#installation" -ForegroundColor Yellow
 }
 

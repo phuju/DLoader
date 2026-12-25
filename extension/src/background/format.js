@@ -10,9 +10,11 @@
  * @param {object} opts
  * @param {number} [opts.height]      target max height, e.g. 1080
  * @param {'mp4'|'mkv'|'audio'} opts.container
+ * @param {boolean} [opts.anyCodecAbove1080]  YouTube offers H.264 only up to
+ *   1080p, so preferring it would silently cap a 1440p/2160p choice
  * @returns {{ formatSelector: string, mergeFormat: string | null }}
  */
-export function buildFormat({ height, container }) {
+export function buildFormat({ height, container, anyCodecAbove1080 }) {
   if (container === 'audio') {
     return { formatSelector: 'bestaudio/best', mergeFormat: null };
   }
@@ -29,7 +31,8 @@ export function buildFormat({ height, container }) {
   if (container === 'mkv') {
     return { formatSelector: anyChain, mergeFormat: 'mkv' };
   }
-  return { formatSelector: mp4Chain, mergeFormat: 'mp4' };
+  const highRes = anyCodecAbove1080 && height > 1080;
+  return { formatSelector: highRes ? anyChain : mp4Chain, mergeFormat: 'mp4' };
 }
 
 /**

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- **YouTube** video, Shorts and live pages are now listed, with a quality picker
+  (up to 4K) or audio only. Requires `deno` and a current `yt-dlp`.
+- The helper can find `yt-dlp`, `ffmpeg` and `deno` when Chrome starts it. Run
+  the installer again after upgrading.
+- The download folder, browser cookies and "hide DRM" options are now applied.
+  If browser cookies can't be read, the download is retried without them.
+
 ## 0.1.0
 
 First public release.

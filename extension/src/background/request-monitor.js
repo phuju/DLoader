@@ -33,6 +33,15 @@ const CT_PROGRESSIVE = /^(video)\/(mp4|webm|quicktime|ogg|x-m4v)/i;
 const CT_SEGMENT = /^(video\/mp2t|application\/octet-stream)$/i;
 
 /** @param {string} url */
+function hostOf(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return '';
+  }
+}
+
+/** @param {string} url */
 function pathOf(url) {
   try {
     return new URL(url).pathname;
@@ -47,6 +56,9 @@ function pathOf(url) {
  * @returns {{ kind: import('../shared/types.js').StreamKind, confident: boolean } | null}
  */
 function classify(url, contentType) {
+  // YouTube's media chunks are not playable files; see youtube.js.
+  if (/(^|\.)googlevideo\.com$/.test(hostOf(url))) return null;
+
   const ct = (contentType || '').toLowerCase().split(';')[0].trim();
   const path = pathOf(url);
 

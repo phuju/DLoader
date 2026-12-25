@@ -67,7 +67,10 @@ async function refreshHelper() {
 
 async function refreshList() {
   const res = await send({ type: MSG.GET_CANDIDATES, tabId: activeTabId });
-  const candidates = (res?.candidates || []).filter((c) => c.kind !== 'unknown');
+  const { hideDrm } = await chrome.storage.local.get({ hideDrm: false });
+  const candidates = (res?.candidates || []).filter(
+    (c) => c.kind !== 'unknown' && !(hideDrm && c.drm),
+  );
   const key = candidates
     .map((c) => `${c.id}:${c.drm ? 1 : 0}:${c.variants?.length || 0}`)
     .join(',');
@@ -84,7 +87,7 @@ function renderRow(c) {
   node.dataset.candidateId = c.id;
 
   node.querySelector('.row-title').textContent = c.title || c.url;
-  const bits = [c.kind.toUpperCase()];
+  const bits = [c.kind === 'page' ? 'YOUTUBE' : c.kind.toUpperCase()];
   if (c.sizeBytes) bits.push(humanSize(c.sizeBytes));
   const vids = (c.variants || []).filter((v) => v.kind !== 'audio');
   if (vids[0]?.height) bits.push(`${vids[0].height}p max`);
@@ -92,7 +95,13 @@ function renderRow(c) {
 
   const qSel = node.querySelector('.sel-quality');
   const heights = heightChoices(c.variants);
-  if (heights.length) {
+  if (c.kind === 'page') {
+    // yt-dlp resolves the real formats at download time, so these are caps.
+    for (const h of [2160, 1440, 1080, 720, 480, 360]) {
+      qSel.append(new Option(`Up to ${h}p`, String(h)));
+    }
+    qSel.value = '1080';
+  } else if (heights.length) {
     for (const h of heights) qSel.append(new Option(`${h}p`, String(h)));
     qSel.append(new Option('Best available', ''));
   } else {

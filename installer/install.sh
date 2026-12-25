@@ -45,11 +45,13 @@ command -v node >/dev/null || { echo "error: node not found on PATH — install 
 missing=()
 command -v yt-dlp >/dev/null || missing+=("yt-dlp")
 command -v ffmpeg >/dev/null || missing+=("ffmpeg")
+command -v deno >/dev/null || missing+=("deno")
 if [[ ${#missing[@]} -gt 0 ]]; then
-  echo "warning: ${missing[*]} not found on PATH — downloads will fail until installed." >&2
+  echo "warning: ${missing[*]} not found on PATH — some or all downloads will fail until installed." >&2
   case "$(uname -s)" in
     Darwin) echo "  brew install ${missing[*]}" >&2 ;;
-    Linux)  echo "  sudo apt install ${missing[*]}   # or your distro's package manager" >&2 ;;
+    Linux)  echo "  sudo apt install ${missing[*]}   # or your distro's package manager" >&2
+            echo "  deno: https://docs.deno.com/runtime/getting_started/installation/" >&2 ;;
   esac
   echo "  yt-dlp: https://github.com/yt-dlp/yt-dlp#installation" >&2
   echo >&2
@@ -58,10 +60,16 @@ fi
 echo "Using extension ID: $EXT_ID"
 
 # 1. executable wrapper that Chrome will spawn
-cat > "$WRAPPER" <<EOF
-#!/usr/bin/env bash
-exec "$(command -v node)" "$HELPER_ENTRY" "\$@"
-EOF
+# Chrome starts it with a minimal PATH, so record where the tools are right now.
+TOOL_PATH=""
+for t in yt-dlp ffmpeg deno; do
+  p="$(command -v "$t")" && TOOL_PATH="$TOOL_PATH${TOOL_PATH:+:}$(dirname "$p")"
+done
+{
+  echo '#!/usr/bin/env bash'
+  [[ -n "$TOOL_PATH" ]] && printf 'export PATH=%q:"$PATH"\n' "$TOOL_PATH"
+  printf 'exec %q %q "$@"\n' "$(command -v node)" "$HELPER_ENTRY"
+} > "$WRAPPER"
 chmod +x "$WRAPPER"
 echo "wrote wrapper: $WRAPPER"
 

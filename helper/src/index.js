@@ -18,7 +18,7 @@ import { createWriteStream, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 
-const HELPER_VERSION = '0.1.0';
+const HELPER_VERSION = '0.2.0';
 const TEST_MODE = process.argv.includes('--stdio-test');
 
 // ---- lightweight file logging (native hosts have no console) ---------------

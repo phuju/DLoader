@@ -125,9 +125,9 @@ export function startJob(spec, onProgress, id = String(nextId++)) {
 
 /** @param {string} id */
 export function cancelJob(id) {
-  if (port && jobs.has(id)) {
-    port.postMessage({ type: HELPER.CANCEL, id });
-  }
+  if (!port || !jobs.has(id)) return false;
+  port.postMessage({ type: HELPER.CANCEL, id });
+  return true;
 }
 
 /**

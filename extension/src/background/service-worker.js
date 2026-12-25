@@ -11,6 +11,7 @@ import { pingHelper } from './native-bridge.js';
 import * as jobManager from './job-manager.js';
 import { buildFormat } from './format.js';
 import { deriveTitle } from './util.js';
+import { youtubeVideoUrl, youtubeTitle } from './youtube.js';
 
 startRequestMonitor();
 jobManager.initJobManager();
@@ -47,9 +48,27 @@ chrome.webNavigation?.onCommitted?.addListener((d) => {
   }
 });
 // Fallback when webNavigation permission is absent: clear on main-frame nav.
-chrome.tabs.onUpdated.addListener((tabId, info) => {
-  if (info.status === 'loading' && info.url) registry.clearTab(tabId);
+chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
+  if (info.status === 'loading' && info.url) await registry.clearTab(tabId);
+  if (info.url || info.title || info.status === 'complete') await addYouTubeCandidate(tab);
 });
+
+/**
+ * Register the YouTube video a tab is showing, if it is showing one.
+ * @returns {Promise<import('../shared/types.js').StreamCandidate | null>}
+ */
+async function addYouTubeCandidate(tab) {
+  const url = youtubeVideoUrl(tab?.url);
+  if (!url) return null;
+  return registry.upsert({
+    url,
+    kind: 'page',
+    tabId: tab.id,
+    pageUrl: tab.url,
+    title: deriveTitle(youtubeTitle(tab.title), url),
+    headers: {},
+  });
+}
 
 // ---- popup / content-script message API -----------------------------------
 
@@ -58,7 +77,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     switch (msg?.type) {
       case MSG.GET_CANDIDATES: {
         const tabId = msg.tabId ?? sender.tab?.id;
-        sendResponse({ candidates: await registry.getForTab(tabId) });
+        // On YouTube only the current video counts: in-page navigation can
+        // leave the previous one in the registry.
+        const tab = await chrome.tabs.get(tabId).catch(() => null);
+        const video = await addYouTubeCandidate(tab);
+        const all = video ? [video] : await registry.getForTab(tabId);
+        // a page candidate is only valid while its video is on screen
+        sendResponse({ candidates: video ? all : all.filter((c) => c.kind !== 'page') });
         break;
       }
 
@@ -164,6 +189,7 @@ async function handleStart(msg) {
   const { formatSelector, mergeFormat } = buildFormat({
     height: msg.height,
     container: msg.container,
+    anyCodecAbove1080: cand.kind === 'page',
   });
 
   let hostname = '';

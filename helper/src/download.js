@@ -3,16 +3,31 @@
  */
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, appendFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, isAbsolute } from 'node:path';
+import { join, isAbsolute, dirname, delimiter } from 'node:path';
 import { resolveTools } from './tools.js';
+
+const COOKIE_FAILURE = /cookies? database|failed to decrypt|could not copy .*cookie/i;
+const LOG = join(homedir(), '.dloader-helper.log');
 
 /** jobId -> ChildProcess */
 const running = new Map();
 
 function defaultOutDir() {
   return join(homedir(), 'Downloads', 'DLoader');
+}
+
+/**
+ * Chrome starts the helper with a minimal PATH, which hides tools yt-dlp looks
+ * up itself (notably deno, needed for YouTube).
+ */
+function toolEnv() {
+  const extra = [dirname(process.execPath)];
+  if (process.platform !== 'win32') {
+    extra.push('/opt/homebrew/bin', '/usr/local/bin', join(homedir(), '.deno', 'bin'));
+  }
+  return { ...process.env, PATH: [process.env.PATH, ...extra].filter(Boolean).join(delimiter) };
 }
 
 /**
@@ -27,8 +42,8 @@ export async function runDownload(job, emit) {
     return;
   }
 
-  const outDir =
-    job.outDir && isAbsolute(job.outDir) ? job.outDir : defaultOutDir();
+  const requested = (job.outDir || '').replace(/^~(?=$|\/)/, homedir());
+  const outDir = isAbsolute(requested) ? requested : defaultOutDir();
   try {
     if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
   } catch (e) {
@@ -69,7 +84,10 @@ export async function runDownload(job, emit) {
 
   emit({ type: 'progress', id, stage: 'connecting', pct: 0 });
 
-  const child = spawn(ytDlp, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(ytDlp, args, {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: toolEnv(),
+  });
   running.set(id, child);
 
   // Heartbeat so the UI shows life during yt-dlp's silent format-resolution
@@ -144,6 +162,12 @@ export async function runDownload(job, emit) {
     running.delete(id);
     if (signal === 'SIGTERM' || signal === 'SIGKILL') {
       emit({ type: 'error', id, message: 'canceled' });
+      return;
+    }
+    if (code !== 0 && job.useCookies && COOKIE_FAILURE.test(stderrTail)) {
+      // Cookies are optional for public videos, so don't fail the job over them.
+      appendFileSync(LOG, `[${new Date().toISOString()}] job ${id}: cannot read browser cookies, retrying without\n`);
+      runDownload({ ...job, useCookies: false }, emit);
       return;
     }
     if (code === 0) {

@@ -1,7 +1,7 @@
 /**
  * Shared type definitions (JSDoc only — no runtime code).
  *
- * @typedef {'hls' | 'dash' | 'progressive' | 'blob-media' | 'unknown'} StreamKind
+ * @typedef {'hls' | 'dash' | 'progressive' | 'blob-media' | 'page' | 'unknown'} StreamKind
  *
  * @typedef {Object} Variant
  * @property {string} [resolution]   e.g. "1920x1080"

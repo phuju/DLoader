@@ -168,12 +168,18 @@ function stageToState(stage) {
   return 'running';
 }
 
-function startOne(job) {
+async function startOne(job) {
   job.state = 'running';
   job.startedAt = Date.now();
   job.stage = 'connecting';
   broadcast(true);
   persistSoon();
+
+  const { outDir, useCookies } = await chrome.storage.local.get({
+    outDir: '',
+    useCookies: false,
+  });
+  if (job.state !== 'running') return; // canceled while reading settings
 
   const { done } = startJob(
     {
@@ -184,6 +190,8 @@ function startOne(job) {
       container: job.container,
       headers: job.headers,
       title: job.title,
+      outDir,
+      useCookies,
     },
     (p) => {
       if (p.stage === 'queued') return; // cosmetic tick from native-bridge
@@ -273,7 +281,15 @@ export async function cancel(id) {
     broadcast(true);
     persistSoon();
   } else if (job.state === 'running' || job.state === 'merging') {
-    cancelJob(id); // done.catch in startOne flips state to 'canceled'
+    if (!cancelJob(id)) {
+      // not handed to the helper yet
+      job.state = 'canceled';
+      job.finishedAt = Date.now();
+      broadcast(true);
+      persistSoon();
+      pump();
+    }
+    // otherwise done.catch in startOne flips state to 'canceled'
   }
 }
 

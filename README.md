@@ -8,6 +8,10 @@ through a small local helper that drives [`yt-dlp`](https://github.com/yt-dlp/yt
 - Watches network traffic with `chrome.webRequest`, so it finds streams even when
   the page hides them behind a `blob:` URL.
 - Parses HLS/DASH manifests to offer real quality choices before downloading.
+- On a YouTube video page, hands the page link to `yt-dlp` with a quality picker
+  (up to 4K; above 1080p YouTube only offers VP9/AV1, which QuickTime may not
+  play, so use VLC). YouTube's terms restrict downloading: only save videos you
+  have the right to.
 - The helper does the heavy lifting: segment fetching, **separate audio+video
   muxing**, remux to a seekable MP4. `yt-dlp` handles ~1800 sites' quirks.
 - Downloads panel with per-item progress bars and a queue (N at a time), like a
@@ -28,7 +32,11 @@ through a small local helper that drives [`yt-dlp`](https://github.com/yt-dlp/yt
 |------|--------|
 | A Chromium browser | Chrome, Chromium, Brave or Edge |
 | Node.js ≥ 18 | <https://nodejs.org> |
+| `deno` (for YouTube) | macOS: `brew install deno` · Windows: `winget install DenoLand.Deno` · Linux: <https://docs.deno.com/runtime/getting_started/installation/> |
 | `yt-dlp` + `ffmpeg` on your `PATH` | macOS: `brew install yt-dlp ffmpeg` · Linux: `sudo apt install yt-dlp ffmpeg` · Windows: `winget install yt-dlp Gyan.FFmpeg` · or <https://github.com/yt-dlp/yt-dlp#installation> |
+
+Keep `yt-dlp` current, or YouTube downloads will break; Linux distro packages are
+often too old. If you install tools after running the installer, run it again.
 
 The helper also finds `yt-dlp`/`ffmpeg` in `helper/bin/` or via the
 `$DLOADER_YTDLP` / `$DLOADER_FFMPEG` environment variables.
